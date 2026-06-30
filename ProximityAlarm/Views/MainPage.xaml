@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ProximityAlarm.ViewModels"
+             xmlns:models="clr-namespace:ProximityAlarm.Models"
+             x:Class="ProximityAlarm.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Proximity Alarm">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="Search for an address or place" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry Grid.Column="0" Placeholder="e.g. 221B Baker Street, London" Text="{Binding SearchText}" />
+                <Button Grid.Column="1" Text="Search" Command="{Binding SearchCommand}" />
+            </Grid>
+
+            <Button Text="Use my current location" Command="{Binding UseCurrentLocationCommand}" />
+
+            <CollectionView ItemsSource="{Binding SearchResults}"
+                             SelectionMode="Single"
+                             SelectedItem="{Binding SelectedResult}"
+                             HeightRequest="150">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GeocodeResult">
+                        <Label Text="{Binding DisplayName}" Padding="8,4" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Text="Label (optional)" />
+            <Entry Placeholder="e.g. Mom's house" Text="{Binding Label}" />
+
+            <Label Text="{Binding RadiusMeters, StringFormat='Alarm radius: {0:N0} m'}" />
+            <Slider Minimum="50" Maximum="5000" Value="{Binding RadiusMeters}" />
+
+            <Button Text="Add proximity alarm" Command="{Binding AddFenceCommand}" />
+
+            <Label Text="{Binding StatusMessage}" TextColor="DarkSlateGray" />
+
+            <BoxView HeightRequest="1" Color="LightGray" />
+
+            <Label Text="Active alarms" FontAttributes="Bold" />
+            <CollectionView ItemsSource="{Binding Fences}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:GeoFence">
+                        <Grid Padding="8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="{Binding Label}" FontAttributes="Bold" />
+                                <Label Text="{Binding RadiusMeters, StringFormat='Radius: {0:N0} m'}" FontSize="12" />
+                                <Label Text="{Binding HasTriggered, StringFormat='Triggered: {0}'}" FontSize="12" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Re-arm"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=ReArmFenceCommand}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="2" Text="Remove"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=RemoveFenceCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
